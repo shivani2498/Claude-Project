@@ -1,0 +1,303 @@
+================================================================================
+MULTI-AGENT AI LOAN APPROVAL SYSTEM - SETUP GUIDE
+================================================================================
+
+🚀 QUICK START (5 MINUTES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: EXTRACT & NAVIGATE
+  unzip loan-approval-system.zip
+  cd loan-approval-system
+
+STEP 2: CREATE VIRTUAL ENVIRONMENT
+  python3 -m venv venv
+  source venv/bin/activate
+
+STEP 3: INSTALL DEPENDENCIES
+  pip install -r requirements.txt
+
+STEP 4: SET API KEY
+  cp .env.example .env
+  
+  Edit .env file and add your Anthropic API key:
+  ANTHROPIC_API_KEY=sk-ant-YOUR_KEY_HERE
+  
+  Or set environment variable:
+  export ANTHROPIC_API_KEY="sk-ant-YOUR_KEY_HERE"
+
+STEP 5: VALIDATE SYSTEM
+  python test_system.py
+  
+  Expected: 5/5 tests passed
+
+STEP 6: RUN SERVICES
+  bash run_services.sh
+
+STEP 7: OPEN BROWSER
+  http://localhost:8501
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔑 GETTING ANTHROPIC API KEY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Go to: https://console.anthropic.com/keys
+2. Sign in with Anthropic account
+3. Click "Create Key"
+4. Copy the key (starts with sk-ant-)
+5. Paste in .env file or export as environment variable
+
+⚠️  IMPORTANT: Keep your API key secure!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📱 ACCESSING THE APPLICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Web UI (Loan Application Form):
+  http://localhost:8501
+
+API Endpoints:
+  Health Check:     http://localhost:8000/api/v1/health
+  Sample App:       http://localhost:8000/api/v1/loan/sample
+  API Docs:         http://localhost:8000/docs (interactive)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🧪 TESTING THE SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Validate Installation:
+  python test_system.py
+  (Should show: 5/5 tests passed)
+
+Test Single Agent:
+  python3 << 'AGENT_TEST'
+  import asyncio
+  from agents.applicant_profile_agent import ApplicantProfileAgent
+  
+  async def test():
+      agent = ApplicantProfileAgent()
+      result = await agent.run('{"applicant_id": "APP001"}')
+      print(result)
+  
+  asyncio.run(test())
+  AGENT_TEST
+
+Test Full Pipeline:
+  python3 << 'PIPE_TEST'
+  import asyncio
+  from orchestrator.workflow import loan_workflow
+  
+  async def test():
+      state = {
+          "application": {
+              "applicant_id": "APP001",
+              "age": 32,
+              "income": 750000.0,
+              "employment_type": "SALARIED",
+              "credit_score": 720,
+              "loan_amount": 2500000.0,
+              "tenure_months": 240,
+              "existing_liabilities": 5000.0,
+              "location": "Mumbai",
+              "timestamp": "2026-06-18T12:00:00"
+          },
+          "profile_result": None,
+          "risk_result": None,
+          "decision_result": None,
+          "compliance_result": None,
+          "error": None,
+          "processing_log": [],
+      }
+      result = await loan_workflow.ainvoke(state)
+      print(result["decision_result"])
+  
+  asyncio.run(test())
+  PIPE_TEST
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 PROJECT STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+loan-approval-system/
+├── README.md                      # Full documentation
+├── QUICKSTART.md                 # Quick start guide
+├── IMPLEMENTATION_SUMMARY.md     # Architecture details
+├── config.py                     # Configuration settings
+├── requirements.txt              # Python dependencies
+├── .env.example                  # Environment template
+├── test_system.py               # System validation
+├── run_services.sh              # Service launcher
+│
+├── shared/models.py             # Pydantic data models
+│
+├── mcp_servers/                 # MCP Tool Servers
+│   ├── applicant_db_server.py
+│   ├── risk_rules_server.py
+│   ├── decision_synthesis_server.py
+│   └── notification_server.py
+│
+├── agents/                      # Claude Agents
+│   ├── base_agent.py
+│   ├── applicant_profile_agent.py
+│   ├── financial_risk_agent.py
+│   ├── loan_decision_agent.py
+│   └── compliance_agent.py
+│
+├── orchestrator/                # LangGraph Workflow
+│   ├── state.py
+│   ├── nodes.py
+│   └── workflow.py
+│
+├── microservice/                # FastAPI Service
+│   ├── main.py
+│   └── schemas.py
+│
+└── ui/                          # Streamlit UI
+    └── app.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🐛 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Error: ANTHROPIC_API_KEY not set
+Solution: 
+  export ANTHROPIC_API_KEY="sk-ant-YOUR_KEY"
+
+Error: ModuleNotFoundError
+Solution:
+  source venv/bin/activate
+  pip install -r requirements.txt
+
+Error: Port 8000/8501 already in use
+Solution:
+  pkill -f uvicorn
+  pkill -f streamlit
+  bash run_services.sh
+
+Error: Timeout on analysis
+Solution: Normal for first request (30-90s). Subsequent requests are 15-30s.
+
+Error: MCP server connection failed
+Solution: Test directly:
+  python mcp_servers/applicant_db_server.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 DOCUMENTATION FILES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+README.md
+  Complete system documentation and API reference
+
+QUICKSTART.md
+  Step-by-step setup and usage guide
+
+IMPLEMENTATION_SUMMARY.md
+  Architecture decisions and design patterns
+
+FILES.txt
+  Complete file-by-file project structure
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 DEMO FLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Visit: http://localhost:8501
+2. Fill out Loan Application Form:
+   - Applicant ID: APP001
+   - Age: 32
+   - Income: 750000
+   - Employment: SALARIED
+   - Credit Score: 720
+   - Loan Amount: 2500000
+   - Tenure: 240 months
+   - Location: Mumbai
+3. Click "Analyze Application"
+4. Wait 60-90 seconds
+5. View Results:
+   - Decision (APPROVED/REJECTED/MANUAL_REVIEW)
+   - Risk Score
+   - Confidence Level
+   - Key Decision Factors
+   - Agent Reasoning (expandable sections)
+   - Compliance Audit Trail
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 ADVANCED CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Edit .env file to customize:
+
+ANTHROPIC_API_KEY=sk-ant-YOUR_KEY
+MODEL_NAME=global.anthropic.claude-sonnet-4-6
+MAX_TOKENS=4096
+MICROSERVICE_HOST=127.0.0.1
+MICROSERVICE_PORT=8000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 PRODUCTION DEPLOYMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For production deployment:
+
+1. Use Docker:
+   docker build -t loan-approval .
+   docker run -p 8000:8000 -p 8501:8501 loan-approval
+
+2. Add Authentication:
+   - JWT tokens
+   - API key validation
+   - User authentication
+
+3. Set up Database:
+   - PostgreSQL for persistence
+   - Redis for caching
+
+4. Add Monitoring:
+   - OpenTelemetry
+   - Prometheus metrics
+   - Sentry error tracking
+
+5. Scale Agents:
+   - Use message queues (Celery)
+   - Parallel agent execution
+   - Batch processing
+
+See README.md for more details.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 KEY TECHNOLOGIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Claude Sonnet 4.6 (LLM)
+✓ LangGraph (Orchestration)
+✓ FastMCP (Tool Servers)
+✓ FastAPI (REST API)
+✓ Streamlit (Web UI)
+✓ Pydantic (Data Validation)
+✓ Python 3.11+ (Language)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ SUPPORT & HELP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For more information:
+- See: README.md (Full Documentation)
+- See: QUICKSTART.md (Quick Setup)
+- See: IMPLEMENTATION_SUMMARY.md (Architecture)
+
+GitHub Repository:
+- https://github.com/shivani2498/Claude-Project
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ YOU'RE ALL SET! Ready to run the system? Start with: bash run_services.sh
